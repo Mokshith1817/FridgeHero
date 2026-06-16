@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>🥗 Fridge Hero</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 50%, #ffeaa7 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 24px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.12);
+      padding: 40px 36px;
+      width: 100%;
+      max-width: 480px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .header h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #1a1a2e;
+    }
+
+    .header p {
+      color: #777;
+      font-size: 0.9rem;
+      margin-top: 6px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #444;
+      margin-bottom: 6px;
+      margin-top: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid #eee;
+      border-radius: 12px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.95rem;
+      color: #333;
+      transition: border-color 0.2s;
+      outline: none;
+    }
+
+    input:focus { border-color: #ff6b6b; }
+    input::placeholder { color: #bbb; }
+
+    #cookBtn {
+      width: 100%;
+      margin-top: 28px;
+      padding: 15px;
+      background: linear-gradient(135deg, #ff6b6b, #feca57);
+      border: none;
+      border-radius: 14px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      letter-spacing: 0.03em;
+      transition: opacity 0.2s, transform 0.1s;
+      box-shadow: 0 6px 20px rgba(255,107,107,0.35);
+    }
+
+    #cookBtn:hover { opacity: 0.92; transform: translateY(-1px); }
+    #cookBtn:active { transform: translateY(0); }
+    #cookBtn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    #errorMsg {
+      display: none;
+      background: #fff0f0;
+      border: 1px solid #ffcdd2;
+      color: #c0392b;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 0.85rem;
+      margin-top: 16px;
+    }
+
+    #resultCard {
+      display: none;
+      margin-top: 28px;
+      background: linear-gradient(135deg, #f8f9ff, #fff3e0);
+      border-radius: 18px;
+      padding: 28px 24px;
+      border: 1px solid #ffe0b2;
+      animation: fadeIn 0.4s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    #dishName {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: #1a1a2e;
+      margin-bottom: 20px;
+    }
+
+    .step {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+
+    .step-num {
+      background: linear-gradient(135deg, #ff6b6b, #feca57);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.8rem;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .step-text {
+      color: #444;
+      font-size: 0.92rem;
+      line-height: 1.6;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255,255,255,0.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 480px) {
+      .card { padding: 28px 20px; }
+      .header h1 { font-size: 1.6rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+
+  <div class="header">
+    <h1>🥗 Fridge Hero</h1>
+    <p>Toss in 3 ingredients. Get a recipe instantly.</p>
+  </div>
+
+  <label>🥦 Ingredient 1</label>
+  <input type="text" id="ing1" placeholder="e.g. Eggs" />
+
+  <label>🧅 Ingredient 2</label>
+  <input type="text" id="ing2" placeholder="e.g. Onion" />
+
+  <label>🧄 Ingredient 3</label>
+  <input type="text" id="ing3" placeholder="e.g. Garlic" />
+
+  <button id="cookBtn" onclick="cookMagic()">✨ Cook Magic</button>
+
+  <div id="errorMsg"></div>
+
+  <div id="resultCard">
+    <div id="dishName"></div>
+    <div id="stepsContainer"></div>
+  </div>
+
+</div>
+
+<script>
+  // ✅ Paste your Gemini API key here
+  const API_KEY = "";
+
+  async function cookMagic() {
+    const ing1 = document.getElementById('ing1').value.trim();
+    const ing2 = document.getElementById('ing2').value.trim();
+    const ing3 = document.getElementById('ing3').value.trim();
+
+    const errorEl  = document.getElementById('errorMsg');
+    const resultEl = document.getElementById('resultCard');
+    const btn      = document.getElementById('cookBtn');
+
+    errorEl.style.display  = 'none';
+    resultEl.style.display = 'none';
+
+    // Validate inputs
+    if (!ing1 || !ing2 || !ing3) {
+      errorEl.textContent = '⚠️ Please fill in all 3 ingredients.';
+      errorEl.style.display = 'block';
+      return;
+    }
+
+    // Loading state
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>🍳 Cooking...';
+
+    const prompt = `You are a professional chef. I have exactly 3 ingredients: ${ing1}, ${ing2}, ${ing3}. Suggest ONE dish I can make. Reply in this exact format and nothing else:
+
+Dish: <dish name>
+Step 1: <first step>
+Step 2: <second step>
+Step 3: <third step>
+
+No intro, no notes, no ingredient list, no extra lines.`;
+
+    try {
+     const response = await fetch(
+`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${API_KEY}`,
+{
+    method:"POST",
+    headers:{
+        "Content-Type":"application/json"
+    },
+    body:JSON.stringify({
+        contents:[
+            {
+                parts:[
+                    {
+                        text:prompt
+                    }
+                ]
+            }
+        ]
+    })
+});
+      
+
+      if (!response.ok) {
+    const err = await response.json();
+    console.log(err);
+    throw new Error(err.error.message);
+}
+
+      const data = await response.json();
+      const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+
+      if (!text) throw new Error('Empty response.');
+
+      // Parse lines
+      const lines   = text.trim().split('\n').filter(l => l.trim() !== '');
+      const dishLine  = lines.find(l => l.toLowerCase().startsWith('dish:'));
+      const step1Line = lines.find(l => l.toLowerCase().startsWith('step 1:'));
+      const step2Line = lines.find(l => l.toLowerCase().startsWith('step 2:'));
+      const step3Line = lines.find(l => l.toLowerCase().startsWith('step 3:'));
+
+      if (!dishLine || !step1Line || !step2Line || !step3Line)
+        throw new Error('Unexpected format.');
+
+      const dishName = dishLine.replace(/^dish:\s*/i, '').trim();
+      const step1    = step1Line.replace(/^step 1:\s*/i, '').trim();
+      const step2    = step2Line.replace(/^step 2:\s*/i, '').trim();
+      const step3    = step3Line.replace(/^step 3:\s*/i, '').trim();
+
+      document.getElementById('dishName').innerHTML = `🍽️ ${dishName}`;
+      document.getElementById('stepsContainer').innerHTML = `
+        <div class="step"><div class="step-num">1</div><div class="step-text">${step1}</div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-text">${step2}</div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-text">${step3}</div></div>
+      `;
+
+      resultEl.style.display = 'block';
+
+    } catch (err) {
+      console.error(err);
+      errorEl.textContent = err.message.includes('Unexpected format')
+        ? "⚠️ Couldn't parse the recipe. Please try again."
+        : '⚠️ Something went wrong. Check your API key and try again.';
+      errorEl.style.display = 'block';
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = '✨ Cook Magic';
+    }
+  }
+</script>
+
+</body>
+</html>
